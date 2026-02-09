@@ -4,6 +4,8 @@ const cors = require('cors');
 const fs = require('fs');
 const csvParser = require('csv-parser');
 const path = require('path');
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -239,6 +241,92 @@ app.delete('/api/risks', (req, res) => {
             res.json({ message: `Deleted ${this.changes} risks` });
         }
     });
+});
+
+// CSV Upload API
+app.post('/api/import-csv', upload.single('csvFile'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'CSV file is required' });
+    }
+
+    try {
+        const results = [];
+        fs.createReadStream(req.file.path)
+            .pipe(csvParser({ headers: false }))
+            .on('data', (data) => {
+                results.push(data);
+            })
+            .on('end', () => {
+                // Clean up uploaded file
+                fs.unlinkSync(req.file.path);
+
+                // Process CSV data
+                const HEADER_ROW_INDEX = 6;
+                const DATA_START_INDEX = 7;
+
+                if (results.length < DATA_START_INDEX) {
+                    return res.status(400).json({ error: 'Insufficient data in CSV' });
+                }
+
+                const cleanRisks = results.slice(DATA_START_INDEX).map(row => {
+                    if (!row[0]) return null;
+
+                    const inherent = parseFloat(row[12]) || 0;
+                    const residual = parseFloat(row[17]) || 0;
+
+                    return {
+                        id: row[0],
+                        process: row[1],
+                        title: row[2],
+                        implication: row[3],
+                        owner: row[4],
+                        likelihood: row[8],
+                        likelihoodVal: parseInt(row[9]) || 0,
+                        impact: row[10],
+                        impactVal: parseInt(row[11]) || 0,
+                        inherentScore: inherent,
+                        residualScore: residual,
+                        status: "Open",
+                        rating: calculateRating(residual)
+                    };
+                }).filter(item => item !== null);
+
+                // Clear existing data and insert new risks
+                db.run('DELETE FROM risks', (err) => {
+                    if (err) {
+                        console.error('Error clearing database:', err);
+                        return res.status(500).json({ error: err.message });
+                    }
+
+                    const stmt = db.prepare(`
+                        INSERT OR IGNORE INTO risks (
+                            id, process, title, implication, owner, likelihood, likelihoodVal,
+                            impact, impactVal, inherentScore, residualScore, status, rating
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    `);
+
+                    cleanRisks.forEach(risk => {
+                        stmt.run([
+                            risk.id, risk.process, risk.title, risk.implication, risk.owner,
+                            risk.likelihood, risk.likelihoodVal, risk.impact, risk.impactVal,
+                            risk.inherentScore, risk.residualScore, risk.status, risk.rating
+                        ]);
+                    });
+
+                    stmt.finalize();
+                    console.log(`Imported ${cleanRisks.length} risks from CSV`);
+                    res.json({ message: `Successfully imported ${cleanRisks.length} risks` });
+                });
+            });
+
+    } catch (error) {
+        console.error('Error importing CSV:', error);
+        // Clean up uploaded file if exists
+        if (req.file) {
+            fs.unlinkSync(req.file.path);
+        }
+        res.status(500).json({ error: error.message });
+    }
 });
 
 // Serve index.html as default

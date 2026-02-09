@@ -477,3 +477,29 @@ function initFileUpload() {
         reader.readAsText(file);
     });
 }
+
+async function parseCSV(csvText) {
+    try {
+        // Create a Blob from the CSV text
+        const blob = new Blob([csvText], { type: 'text/csv' });
+        const formData = new FormData();
+        formData.append('csvFile', blob, 'riskdata.csv');
+
+        const response = await fetch('/api/import-csv', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to import CSV');
+        }
+
+        const result = await response.json();
+        alert(result.message);
+        await loadData(); // Refresh data
+    } catch (error) {
+        console.error('Error importing CSV:', error);
+        alert('Failed to import CSV: ' + error.message);
+    }
+}
