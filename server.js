@@ -45,6 +45,7 @@ const loadInitialData = () => {
         return;
     }
 
+    console.log('Checking if database needs initial data...');
     // Check if database is empty
     db.get('SELECT COUNT(*) as count FROM risks', (err, row) => {
         if (err) {
@@ -52,6 +53,8 @@ const loadInitialData = () => {
             return;
         }
 
+        console.log('Current number of risks in database:', row.count);
+        
         if (row.count === 0) {
             console.log('Loading initial data from CSV...');
             const results = [];
@@ -61,7 +64,11 @@ const loadInitialData = () => {
                     results.push(data);
                 })
                 .on('end', () => {
+                    console.log('CSV parsing complete, processing', results.length, 'lines');
                     processCSVData(results);
+                })
+                .on('error', (error) => {
+                    console.error('Error reading CSV file:', error);
                 });
         }
     });

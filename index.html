@@ -177,17 +177,100 @@
                 </div>
 
                 <!-- Charts Section -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Risk Severity Distribution -->
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
                         <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Severity Distribution</h3>
                         <div class="h-64 relative">
                             <canvas id="severityChart"></canvas>
                         </div>
                     </div>
+                    
+                    <!-- Risks by Business Process -->
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
                         <h3 class="text-lg font-semibold text-slate-800 mb-4">Risks by Business Process</h3>
                         <div class="h-64 relative">
                             <canvas id="processChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Heatmap (Likelihood × Impact) -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Heatmap</h3>
+                        <div class="h-64 relative">
+                            <canvas id="heatmapChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Residual vs Inherent Risk -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Residual vs Inherent Risk</h3>
+                        <div class="h-64 relative">
+                            <canvas id="residualInherentChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Owner Workload -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Owner Workload</h3>
+                        <div class="h-64 relative">
+                            <canvas id="ownerChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Exposure Trend -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Exposure Trend</h3>
+                        <div class="h-64 relative">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Mitigation Progress -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Mitigation Progress</h3>
+                        <div class="h-64 relative">
+                            <canvas id="mitigationChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Velocity -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Velocity</h3>
+                        <div class="h-64 relative">
+                            <canvas id="velocityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Control Effectiveness -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Control Effectiveness</h3>
+                        <div class="h-64 relative">
+                            <canvas id="controlChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Aging -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Aging</h3>
+                        <div class="h-64 relative">
+                            <canvas id="agingChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Overdue Mitigation -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Overdue Mitigation</h3>
+                        <div class="h-64 relative">
+                            <canvas id="overdueChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Category Distribution -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Category Distribution</h3>
+                        <div class="h-64 relative">
+                            <canvas id="categoryChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -279,20 +362,107 @@
                         class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="p-6 space-y-4">
-                <div class="p-4 bg-yellow-50 text-yellow-700 rounded-lg text-sm border border-yellow-200">
-                    <i class="fa-solid fa-triangle-exclamation mr-2"></i>
-                    Note: Changes in this demo version are not saved to the CSV file permanently.
+                <div class="p-4 bg-blue-50 text-blue-700 rounded-lg text-sm border border-blue-200">
+                    <i class="fa-solid fa-info-circle mr-2"></i>
+                    Note: Changes are saved permanently to the database.
                 </div>
-                <!-- Form fields would go here -->
-                <p class="text-slate-500 text-sm italic">Form implementation to be added...</p>
+                
+                <!-- Form fields -->
+                <form id="add-risk-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Risk ID</label>
+                            <input type="text" id="risk-id" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Process</label>
+                            <select id="risk-process" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Process</option>
+                                <option value="Financial">Financial</option>
+                                <option value="Operational">Operational</option>
+                                <option value="Compliance">Compliance</option>
+                                <option value="Strategic">Strategic</option>
+                                <option value="Reputational">Reputational</option>
+                            </select>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Risk Title</label>
+                            <input type="text" id="risk-title" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Description/Implication</label>
+                            <textarea id="risk-implication" rows="3" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Owner</label>
+                            <input type="text" id="risk-owner" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                            <select id="risk-status" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Open">Open</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Likelihood</label>
+                            <select id="risk-likelihood" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Likelihood</option>
+                                <option value="Very Low">Very Low (1)</option>
+                                <option value="Low">Low (2)</option>
+                                <option value="Medium">Medium (3)</option>
+                                <option value="High">High (4)</option>
+                                <option value="Very High">Very High (5)</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Impact</label>
+                            <select id="risk-impact" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Impact</option>
+                                <option value="Very Low">Very Low (1)</option>
+                                <option value="Low">Low (2)</option>
+                                <option value="Medium">Medium (3)</option>
+                                <option value="High">High (4)</option>
+                                <option value="Very High">Very High (5)</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Inherent Score</label>
+                            <input type="number" id="risk-inherent" min="0" max="25" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Residual Score</label>
+                            <input type="number" id="risk-residual" min="0" max="25" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </form>
             </div>
             <div class="p-6 border-t border-slate-100 flex justify-end gap-3">
                 <button
                     class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
                     id="cancel-modal">Cancel</button>
                 <button
-                    class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors shadow-md shadow-blue-200">Save
-                    Risk</button>
+                    class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors shadow-md shadow-blue-200"
+                    id="save-risk-btn">Save Risk</button>
             </div>
         </div>
     </div>
