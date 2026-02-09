@@ -291,32 +291,25 @@ app.post('/api/import-csv', upload.single('csvFile'), (req, res) => {
                     };
                 }).filter(item => item !== null);
 
-                // Clear existing data and insert new risks
-                db.run('DELETE FROM risks', (err) => {
-                    if (err) {
-                        console.error('Error clearing database:', err);
-                        return res.status(500).json({ error: err.message });
-                    }
+                // Insert new risks without clearing existing data
+                const stmt = db.prepare(`
+                    INSERT OR IGNORE INTO risks (
+                        id, process, title, implication, owner, likelihood, likelihoodVal,
+                        impact, impactVal, inherentScore, residualScore, status, rating
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `);
 
-                    const stmt = db.prepare(`
-                        INSERT OR IGNORE INTO risks (
-                            id, process, title, implication, owner, likelihood, likelihoodVal,
-                            impact, impactVal, inherentScore, residualScore, status, rating
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    `);
-
-                    cleanRisks.forEach(risk => {
-                        stmt.run([
-                            risk.id, risk.process, risk.title, risk.implication, risk.owner,
-                            risk.likelihood, risk.likelihoodVal, risk.impact, risk.impactVal,
-                            risk.inherentScore, risk.residualScore, risk.status, risk.rating
-                        ]);
-                    });
-
-                    stmt.finalize();
-                    console.log(`Imported ${cleanRisks.length} risks from CSV`);
-                    res.json({ message: `Successfully imported ${cleanRisks.length} risks` });
+                cleanRisks.forEach(risk => {
+                    stmt.run([
+                        risk.id, risk.process, risk.title, risk.implication, risk.owner,
+                        risk.likelihood, risk.likelihoodVal, risk.impact, risk.impactVal,
+                        risk.inherentScore, risk.residualScore, risk.status, risk.rating
+                    ]);
                 });
+
+                stmt.finalize();
+                console.log(`Imported ${cleanRisks.length} risks from CSV`);
+                res.json({ message: `Successfully imported ${cleanRisks.length} risks` });
             });
 
     } catch (error) {
