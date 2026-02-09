@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Register Management</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- PapaParse -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <!-- Custom Config for Tailwind to use Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#64748b',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        success: '#10b981',
+                        dark: '#1e293b',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20 transition-all duration-300" id="sidebar">
+        <div class="p-6 border-b border-slate-700 flex items-center gap-3">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">RiskGuard</h1>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="#"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors text-slate-300 hover:text-white"
+                data-target="dashboard-view">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span class="font-medium">Dashboard</span>
+            </a>
+            <a href="#"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors text-slate-300 hover:text-white"
+                data-target="risks-view">
+                <i class="fa-solid fa-list-check w-5"></i>
+                <span class="font-medium">Risk Register</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700">
+            <div class="flex items-center gap-3 p-2">
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-xs font-bold">FA
+                </div>
+                <div class="text-sm">
+                    <div class="font-medium">Admin User</div>
+                    <div class="text-xs text-slate-500">View Only Mode</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+
+        <!-- Header -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-10">
+            <h2 class="text-xl font-semibold text-slate-800" id="page-title">Dashboard</h2>
+            <div class="flex items-center gap-4">
+                <button
+                    class="p-2 text-slate-500 hover:text-slate-800 transition-colors rounded-full hover:bg-slate-100">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+                <input type="file" id="csv-upload" accept=".csv" class="hidden">
+                <button
+                    class="text-slate-500 hover:text-red-600 transition-colors bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
+                    id="delete-all-btn" title="Delete All Risks">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <button
+                    class="text-slate-500 hover:text-blue-600 transition-colors bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
+                    onclick="document.getElementById('csv-upload').click()">
+                    <i class="fa-solid fa-file-import"></i> Import CSV
+                </button>
+                <button
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md shadow-blue-200 flex items-center gap-2"
+                    id="add-risk-btn">
+                    <i class="fa-solid fa-plus"></i> New Risk
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-auto p-6 scroll-smooth" id="content-area">
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-section space-y-6 animate-fade-in">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Risks</p>
+                                <h3 class="text-3xl font-bold text-slate-800 mt-2" id="total-risks">0</h3>
+                            </div>
+                            <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">High/Critical
+                                </p>
+                                <h3 class="text-3xl font-bold text-red-600 mt-2" id="high-risks">0</h3>
+                            </div>
+                            <div class="p-2 bg-red-50 text-red-600 rounded-lg">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Open Actions
+                                </p>
+                                <h3 class="text-3xl font-bold text-orange-500 mt-2" id="open-actions">0</h3>
+                            </div>
+                            <div class="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Residual
+                                    Score</p>
+                                <h3 class="text-3xl font-bold text-slate-800 mt-2" id="avg-score">0</h3>
+                            </div>
+                            <div class="p-2 bg-slate-50 text-slate-600 rounded-lg">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risk Severity Distribution</h3>
+                        <div class="h-64 relative">
+                            <canvas id="severityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4">Risks by Business Process</h3>
+                        <div class="h-64 relative">
+                            <canvas id="processChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Table View -->
+            <div id="risks-view" class="view-section hidden space-y-4 animate-fade-in">
+                <!-- Filters -->
+                <div
+                    class="flex flex-col md:flex-row gap-4 justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                    <div class="relative flex-1 max-w-md">
+                        <i
+                            class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-input" placeholder="Search risks..."
+                            class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="delete-selected-btn"
+                            class="hidden px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
+                        </button>
+                        <select id="risk-filter"
+                            class="px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Severity</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="status-filter"
+                            class="px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Status</option>
+                            <option value="Open">Open</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                                    <th class="p-4 w-4">
+                                        <input type="checkbox" id="select-all-checkbox"
+                                            class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                    </th>
+                                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+                                        data-sort="id">ID <i class="fa-solid fa-sort ml-1"></i></th>
+                                    <th class="p-4 font-semibold">Risk Description</th>
+                                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+                                        data-sort="owner">Owner <i class="fa-solid fa-sort ml-1"></i></th>
+                                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+                                        data-sort="residual">Residual Score <i class="fa-solid fa-sort ml-1"></i></th>
+                                    <th class="p-4 font-semibold">Rating</th>
+                                    <th class="p-4 font-semibold text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="risk-table-body" class="text-sm text-slate-700 divide-y divide-slate-100">
+                                <!-- Rows will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination (Simple Placeholder) -->
+                    <div class="p-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                        <span id="showing-text">Showing all risks</span>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1 border rounded hover:bg-slate-50 disabled:opacity-50"
+                                disabled>Previous</button>
+                            <button class="px-3 py-1 border rounded hover:bg-slate-50 disabled:opacity-50"
+                                disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal for new Risk (Structure only) -->
+    <div id="modal-overlay"
+        class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-scale-in">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-800">Add New Risk</h3>
+                <button id="close-modal" class="text-slate-400 hover:text-slate-600"><i
+                        class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="p-4 bg-yellow-50 text-yellow-700 rounded-lg text-sm border border-yellow-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                    Note: Changes in this demo version are not saved to the CSV file permanently.
+                </div>
+                <!-- Form fields would go here -->
+                <p class="text-slate-500 text-sm italic">Form implementation to be added...</p>
+            </div>
+            <div class="p-6 border-t border-slate-100 flex justify-end gap-3">
+                <button
+                    class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+                    id="cancel-modal">Cancel</button>
+                <button
+                    class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors shadow-md shadow-blue-200">Save
+                    Risk</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

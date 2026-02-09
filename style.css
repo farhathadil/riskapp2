@@ -1,0 +1,70 @@
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Custom Scrollbar for Webkit */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* View Transitions */
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Nav Item Active State */
+.nav-item.active {
+    background-color: #1e293b; /* slate-800 */
+    color: #fff;
+    border-left: 3px solid #3b82f6; /* blue-500 */
+}
+
+/* Table Row Hover */
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-critical { background-color: #fee2e2; color: #dc2626; } /* red-100 red-600 */
+.badge-high { background-color: #ffedd5; color: #ea580c; } /* orange-100 orange-600 */
+.badge-medium { background-color: #fef9c3; color: #ca8a04; } /* yellow-100 yellow-600 */
+.badge-low { background-color: #dcfce7; color: #16a34a; } /* green-100 green-600 */
